@@ -1,17 +1,205 @@
-# school_app
+# 🎓 School App
 
-A new Flutter project.
+A modern, role-based school management app built with **Flutter** and **Material 3**. Supports three user roles — **Student**, **Teacher**, and **Parent** — each with a tailored dashboard and unique set of features.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## 📱 Screenshots
 
-A few resources to get you started if this is your first Flutter project:
+<table>
+  <tr>
+    <td align="center"><b>Splash Screen</b></td>
+    <td align="center"><b>Login</b></td>
+    <td align="center"><b>Student Home</b></td>
+    <td align="center"><b>Teacher Home</b></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/splash.png" width="200"/></td>
+    <td><img src="screenshots/login.png" width="200"/></td>
+    <td><img src="screenshots/student_home.png" width="200"/></td>
+    <td><img src="screenshots/teacher_home.png" width="200"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Timetable</b></td>
+    <td align="center"><b>Grades</b></td>
+    <td align="center"><b>Attendance</b></td>
+    <td align="center"><b>Mark Attendance</b></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/timetable.png" width="200"/></td>
+    <td><img src="screenshots/grades.png" width="200"/></td>
+    <td><img src="screenshots/attendance.png" width="200"/></td>
+    <td><img src="screenshots/mark_attendance.png" width="200"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Announcements</b></td>
+    <td align="center"><b>Students List</b></td>
+    <td align="center"><b>Notifications</b></td>
+    <td align="center"><b>Profile</b></td>
+  </tr>
+  <tr>
+    <td><img src="screenshots/announcements.png" width="200"/></td>
+    <td><img src="screenshots/students.png" width="200"/></td>
+    <td><img src="screenshots/notifications.png" width="200"/></td>
+    <td><img src="screenshots/profile.png" width="200"/></td>
+  </tr>
+</table>
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+> **Note:** To add screenshots, place PNG images in the `screenshots/` folder with the filenames shown above, then push again.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+---
+
+## ✨ Features
+
+### 🔐 Authentication & Roles
+- Role selector (Student / Teacher / Parent) with animated toggle
+- Email & password validation with real-time error messages
+- Haptic feedback on login
+- Form inputs disabled during loading state
+- Forgot Password flow with reset link
+- Contact Admin dialog with school contact info
+
+### 🏠 Role-Based Dashboards
+| Feature | Student | Teacher | Parent |
+|---------|:-------:|:-------:|:------:|
+| Personalized home page | ✅ | ✅ | ✅ |
+| Timetable / Schedule | ✅ | ✅ | — |
+| Grades | ✅ | — | ✅ |
+| Attendance history | ✅ | — | ✅ |
+| Mark attendance | — | ✅ | — |
+| Student management | — | ✅ | — |
+| Create announcements | — | ✅ | — |
+| Profile & settings | ✅ | ✅ | ✅ |
+
+### 📊 Grades
+- Overall average with circular progress indicator
+- Exam filter chips (All, Mid-Term, Final, etc.)
+- Color-coded performance legend (green 90%+, blue 75-89%, orange 60-74%, red <60%)
+- Individual grade cards with subject, marks, percentage, and letter grade
+- Progress bar per subject
+
+### 📅 Attendance
+- Overall attendance percentage with circular indicator
+- Subject-wise breakdown with color-coded progress bars
+- Status filter chips (Present, Absent, Late, Excused)
+- Daily attendance records with status icons
+- 75% minimum policy clearly explained
+- Scroll position preserved between tab switches
+
+### 🕐 Timetable
+- Monday–Friday tab view with today highlighted
+- Current class "NOW" badge (auto-refreshes every minute)
+- Color-coded subject cards with time, room, and teacher info
+- Teachers see only their assigned classes
+- Empty state for free days
+
+### ✅ Mark Attendance (Teacher)
+- Date picker and class dropdown selector
+- Per-student toggle (Present/Absent)
+- "All Present" / "All Absent" quick actions with SnackBar feedback
+- Summary confirmation dialog before saving
+- Haptic feedback on all interactions
+
+### 📢 Announcements
+- Full announcement list with "Important" red badge
+- Tap to view full detail in modal bottom sheet
+- Teachers can create announcements with title, body, and important flag
+- "Mark as Important" toggle with explanation subtitle
+
+### 👥 Students List (Teacher)
+- Search by name or roll number
+- Student count chip in app bar
+- Tap to view student detail (grades + attendance) in bottom sheet
+- Contextual empty-state messages
+
+### 🔔 Notifications
+- Role-aware notification feed
+- Teachers see attendance and academic alerts
+- Students/Parents see result and attendance updates
+- Icon-coded notification types
+
+### 👤 Profile
+- Role-aware profile display (Student info vs Teacher info)
+- Settings section with toggles
+- Sign-out with confirmation dialog
+
+---
+
+## 🎨 Design
+
+- **Material 3** design language throughout
+- Custom theme with consistent colors, spacing, shadows, and rounded corners
+- Smooth slide and fade page transitions
+- Animated splash screen with elastic scale effect
+- Subject-specific color coding across timetable, grades, and attendance
+
+---
+
+## 🛠 Tech Stack
+
+- **Flutter** 3.x (Dart ^3.11.4)
+- **Material 3** theming
+- No external packages — pure Flutter
+- Role-based routing via `UserRole` enum + `AppSession` singleton
+- `IndexedStack` navigation for page state preservation
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Flutter SDK 3.x+
+- Dart ^3.11.4
+
+### Run the app
+```bash
+git clone https://github.com/KrishPChandnani/School_app.git
+cd School_app
+flutter pub get
+flutter run
+```
+
+### Demo Credentials
+Any valid email format + any password (4+ characters) will work. Select a role to see its dashboard.
+
+---
+
+## 📁 Project Structure
+
+```
+lib/
+├── main.dart                    # App entry point
+├── models/
+│   ├── user_role.dart           # UserRole enum + AppSession
+│   ├── student.dart             # Student model
+│   ├── teacher.dart             # Teacher model
+│   ├── subject.dart             # Subject model
+│   ├── grade_record.dart        # Grade record model
+│   ├── attendance_record.dart   # Attendance record model
+│   ├── timetable_entry.dart     # Timetable entry model
+│   └── announcement.dart        # Announcement model
+├── data/
+│   └── sample_data.dart         # Mock data for all models
+├── utils/
+│   └── app_theme.dart           # Material 3 theme, colors, shadows
+└── screens/
+    ├── splash_screen.dart       # Animated splash
+    ├── login_screen.dart        # Role-based login
+    ├── dashboard_screen.dart    # Bottom nav router per role
+    ├── student_home_page.dart   # Student dashboard
+    ├── teacher_home_page.dart   # Teacher dashboard
+    ├── grades_screen.dart       # Grades with legend
+    ├── attendance_screen.dart   # Attendance history
+    ├── mark_attendance_screen.dart  # Teacher mark attendance
+    ├── timetable_screen.dart    # Weekly timetable
+    ├── announcements_screen.dart    # Announcements CRUD
+    ├── students_screen.dart     # Teacher's student list
+    ├── notifications_screen.dart    # Role-aware notifications
+    └── profile_screen.dart      # Profile & settings
+```
+
+---
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).

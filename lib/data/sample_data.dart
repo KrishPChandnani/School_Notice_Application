@@ -1,4 +1,5 @@
 import '../models/student.dart';
+import '../models/teacher.dart';
 import '../models/subject.dart';
 import '../models/attendance_record.dart';
 import '../models/grade_record.dart';
@@ -6,6 +7,7 @@ import '../models/timetable_entry.dart';
 import '../models/announcement.dart';
 
 class SampleData {
+  // ─── Current Student (logged-in student) ───
   static const student = Student(
     id: '1',
     name: 'John Doe',
@@ -14,6 +16,31 @@ class SampleData {
     section: 'A',
     rollNumber: '24',
   );
+
+  // ─── Current Teacher (logged-in teacher) ───
+  static const teacher = Teacher(
+    id: 't1',
+    name: 'Mrs. Sharma',
+    email: 'sharma@school.edu',
+    subject: 'Mathematics',
+    subjectCode: 'MATH101',
+    employeeId: 'EMP042',
+    classesHandled: ['10-A', '10-B'],
+  );
+
+  // ─── Students in Class 10-A (for teacher view) ───
+  static const classStudents = <Student>[
+    Student(id: '1', name: 'John Doe', email: 'john.doe@school.edu', grade: '10', section: 'A', rollNumber: '1'),
+    Student(id: '2', name: 'Priya Sharma', email: 'priya.s@school.edu', grade: '10', section: 'A', rollNumber: '2'),
+    Student(id: '3', name: 'Rahul Patel', email: 'rahul.p@school.edu', grade: '10', section: 'A', rollNumber: '3'),
+    Student(id: '4', name: 'Ananya Gupta', email: 'ananya.g@school.edu', grade: '10', section: 'A', rollNumber: '4'),
+    Student(id: '5', name: 'Arjun Singh', email: 'arjun.s@school.edu', grade: '10', section: 'A', rollNumber: '5'),
+    Student(id: '6', name: 'Meera Reddy', email: 'meera.r@school.edu', grade: '10', section: 'A', rollNumber: '6'),
+    Student(id: '7', name: 'Karan Verma', email: 'karan.v@school.edu', grade: '10', section: 'A', rollNumber: '7'),
+    Student(id: '8', name: 'Sneha Iyer', email: 'sneha.i@school.edu', grade: '10', section: 'A', rollNumber: '8'),
+    Student(id: '9', name: 'Vikram Malhotra', email: 'vikram.m@school.edu', grade: '10', section: 'A', rollNumber: '9'),
+    Student(id: '10', name: 'Riya Chopra', email: 'riya.c@school.edu', grade: '10', section: 'A', rollNumber: '10'),
+  ];
 
   static const subjects = [
     Subject(id: '1', name: 'Mathematics', teacherName: 'Mrs. Sharma', code: 'MATH101'),

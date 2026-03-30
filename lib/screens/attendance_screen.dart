@@ -1,173 +1,301 @@
 import 'package:flutter/material.dart';
-import '../utils/app_theme.dart';
 import '../data/sample_data.dart';
 import '../models/attendance_record.dart';
+import '../utils/app_theme.dart';
 
-class AttendanceScreen extends StatelessWidget {
+class AttendanceScreen extends StatefulWidget {
   const AttendanceScreen({super.key});
+
+  @override
+  State<AttendanceScreen> createState() => _AttendanceScreenState();
+}
+
+class _AttendanceScreenState extends State<AttendanceScreen> {
+  String _filter = 'All';
+  final _filters = ['All', 'Present', 'Absent', 'Late', 'Excused'];
 
   @override
   Widget build(BuildContext context) {
     final records = SampleData.attendanceRecords;
-    final totalPresent = records.where((r) => r.status == AttendanceStatus.present).length;
-    final totalAbsent = records.where((r) => r.status == AttendanceStatus.absent).length;
-    final totalLate = records.where((r) => r.status == AttendanceStatus.late).length;
-    final totalExcused = records.where((r) => r.status == AttendanceStatus.excused).length;
-    final percentage = (totalPresent + totalLate) / records.length * 100;
+    final filtered = _filter == 'All'
+        ? records
+        : records.where((r) => r.statusLabel == _filter).toList();
 
-    // Group by date
-    final grouped = <String, List<AttendanceRecord>>{};
+    final present = records.where(
+      (r) => r.status == AttendanceStatus.present || r.status == AttendanceStatus.late,
+    ).length;
+    final pct = records.isEmpty ? 0.0 : (present / records.length) * 100;
+
+    // Subject-wise breakdown
+    final subjectMap = <String, List<AttendanceRecord>>{};
     for (final r in records) {
-      final key = '${r.date.day}/${r.date.month}/${r.date.year}';
-      grouped.putIfAbsent(key, () => []).add(r);
+      subjectMap.putIfAbsent(r.subjectName, () => []).add(r);
     }
-    final dates = grouped.keys.toList();
 
-    return SafeArea(
-      child: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            automaticallyImplyLeading: false,
-            title: const Text('Attendance'),
-            backgroundColor: AppTheme.primaryColor,
-            foregroundColor: Colors.white,
-          ),
-          // Summary
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
+    return Scaffold(
+      appBar: AppBar(title: const Text('My Attendance')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        children: [
+          // ─── Overall Stat Card ───
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppTheme.surfaceColor,
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+              boxShadow: AppTheme.cardShadow,
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(
-                        'Overall Attendance',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      CircularProgressIndicator(
+                        value: pct / 100,
+                        strokeWidth: 8,
+                        backgroundColor: AppTheme.dividerColor,
+                        valueColor: AlwaysStoppedAnimation(
+                          pct >= 75 ? AppTheme.successColor : AppTheme.errorColor,
+                        ),
+                        strokeCap: StrokeCap.round,
                       ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: 120,
-                        height: 120,
-                        child: Stack(
-                          fit: StackFit.expand,
+                      Center(
+                        child: Text(
+                          '${pct.toStringAsFixed(0)}%',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 24),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Overall Attendance',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '$present of ${records.length} classes attended',
+                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        pct >= 75 ? 'Good standing ✓' : 'Below minimum ⚠',
+                        style: TextStyle(
+                          color: pct >= 75 ? AppTheme.successColor : AppTheme.errorColor,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // ─── Subject-wise Breakdown ───
+          const Text(
+            'Subject-wise',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+          ),
+          const SizedBox(height: 12),
+
+          ...subjectMap.entries.toList().asMap().entries.map((mapEntry) {
+            final i = mapEntry.key;
+            final subj = mapEntry.value.key;
+            final recs = mapEntry.value.value;
+            final subjPresent = recs.where(
+              (r) => r.status == AttendanceStatus.present || r.status == AttendanceStatus.late,
+            ).length;
+            final subjPct = recs.isEmpty ? 0.0 : (subjPresent / recs.length) * 100;
+            final color = AppTheme.subjectColor(i);
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceColor,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                  boxShadow: AppTheme.softShadow,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(subj, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                        ),
+                        Text(
+                          '$subjPresent/${recs.length}',
+                          style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${subjPct.toStringAsFixed(0)}%',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: subjPct >= 75 ? AppTheme.successColor : AppTheme.errorColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: subjPct / 100,
+                        minHeight: 6,
+                        backgroundColor: AppTheme.dividerColor,
+                        valueColor: AlwaysStoppedAnimation(color),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+
+          const SizedBox(height: 24),
+
+          // ─── Filter Chips ───
+          const Text(
+            'Daily Records',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: _filters.map((f) {
+              final selected = _filter == f;
+              return FilterChip(
+                label: Text(f),
+                selected: selected,
+                onSelected: (_) => setState(() => _filter = f),
+                selectedColor: AppTheme.primaryColor.withAlpha(25),
+                checkmarkColor: AppTheme.primaryColor,
+                labelStyle: TextStyle(
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? AppTheme.primaryColor : AppTheme.textSecondary,
+                ),
+                side: BorderSide(
+                  color: selected ? AppTheme.primaryColor : AppTheme.dividerColor,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusRound),
+                ),
+              );
+            }).toList(),
+          ),
+
+          const SizedBox(height: 16),
+
+          // ─── Records List ───
+          if (filtered.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(
+                child: Text('No records found', style: TextStyle(color: AppTheme.textSecondary)),
+              ),
+            )
+          else
+            ...filtered.map(
+              (r) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceColor,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    boxShadow: AppTheme.softShadow,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: _statusColor(r.status).withAlpha(18),
+                          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                        ),
+                        child: Icon(_statusIcon(r.status), color: _statusColor(r.status), size: 18),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            CircularProgressIndicator(
-                              value: percentage / 100,
-                              strokeWidth: 10,
-                              backgroundColor: Colors.grey.shade200,
-                              color: percentage >= 75 ? AppTheme.successColor : AppTheme.errorColor,
-                            ),
-                            Center(
-                              child: Text(
-                                '${percentage.toStringAsFixed(1)}%',
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: percentage >= 75 ? AppTheme.successColor : AppTheme.errorColor,
-                                ),
-                              ),
+                            Text(r.subjectName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${r.date.day}/${r.date.month}/${r.date.year}',
+                              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _AttendanceStat(label: 'Present', count: totalPresent, color: AppTheme.successColor),
-                          _AttendanceStat(label: 'Absent', count: totalAbsent, color: AppTheme.errorColor),
-                          _AttendanceStat(label: 'Late', count: totalLate, color: AppTheme.accentColor),
-                          _AttendanceStat(label: 'Excused', count: totalExcused, color: AppTheme.textSecondary),
-                        ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _statusColor(r.status).withAlpha(18),
+                          borderRadius: BorderRadius.circular(AppTheme.radiusRound),
+                        ),
+                        child: Text(
+                          r.statusLabel,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: _statusColor(r.status),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-          ),
-          // Daily records
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text('Daily Records', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            ),
-          ),
-          SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final date = dates[index];
-                final dayRecords = grouped[date]!;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(date, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                          const Divider(),
-                          ...dayRecords.map((r) {
-                            final statusColor = switch (r.status) {
-                              AttendanceStatus.present => AppTheme.successColor,
-                              AttendanceStatus.absent => AppTheme.errorColor,
-                              AttendanceStatus.late => AppTheme.accentColor,
-                              AttendanceStatus.excused => AppTheme.textSecondary,
-                            };
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  Expanded(child: Text(r.subjectName)),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: statusColor.withAlpha(25),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      r.statusLabel,
-                                      style: TextStyle(color: statusColor, fontSize: 12, fontWeight: FontWeight.w600),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-              childCount: dates.length,
-            ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
         ],
       ),
     );
   }
-}
 
-class _AttendanceStat extends StatelessWidget {
-  final String label;
-  final int count;
-  final Color color;
+  Color _statusColor(AttendanceStatus s) {
+    return switch (s) {
+      AttendanceStatus.present => AppTheme.successColor,
+      AttendanceStatus.absent => AppTheme.errorColor,
+      AttendanceStatus.late => AppTheme.warningColor,
+      AttendanceStatus.excused => AppTheme.primaryColor,
+    };
+  }
 
-  const _AttendanceStat({required this.label, required this.count, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text('$count', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-      ],
-    );
+  IconData _statusIcon(AttendanceStatus s) {
+    return switch (s) {
+      AttendanceStatus.present => Icons.check_circle_outline,
+      AttendanceStatus.absent => Icons.cancel_outlined,
+      AttendanceStatus.late => Icons.schedule_rounded,
+      AttendanceStatus.excused => Icons.info_outline,
+    };
   }
 }

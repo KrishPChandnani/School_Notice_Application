@@ -1,188 +1,272 @@
 import 'package:flutter/material.dart';
-import '../utils/app_theme.dart';
 import '../data/sample_data.dart';
 import '../models/grade_record.dart';
+import '../utils/app_theme.dart';
 
-class GradesScreen extends StatelessWidget {
+class GradesScreen extends StatefulWidget {
   const GradesScreen({super.key});
 
   @override
+  State<GradesScreen> createState() => _GradesScreenState();
+}
+
+class _GradesScreenState extends State<GradesScreen> {
+  String _selectedExam = 'All';
+
+  @override
   Widget build(BuildContext context) {
-    final records = SampleData.gradeRecords;
+    final grades = SampleData.gradeRecords;
+    final exams = ['All', ...{for (final g in grades) g.examName}];
+    final filtered = _selectedExam == 'All'
+        ? grades
+        : grades.where((g) => g.examName == _selectedExam).toList();
 
-    // Group by exam
-    final grouped = <String, List<GradeRecord>>{};
-    for (final r in records) {
-      grouped.putIfAbsent(r.examName, () => []).add(r);
-    }
-    final exams = grouped.keys.toList();
+    // Compute overall stats
+    final overallAvg = grades.isEmpty
+        ? 0.0
+        : grades.map((g) => g.percentage).reduce((a, b) => a + b) / grades.length;
 
-    // Compute overall average
-    final totalObtained = records.fold<double>(0, (sum, r) => sum + r.marksObtained);
-    final totalPossible = records.fold<double>(0, (sum, r) => sum + r.totalMarks);
-    final overallPercentage = totalObtained / totalPossible * 100;
+    final highestGrade = grades.isEmpty
+        ? null
+        : grades.reduce((a, b) => a.percentage > b.percentage ? a : b);
 
-    return SafeArea(
-      child: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            automaticallyImplyLeading: false,
-            title: const Text('Grades & Results'),
-            backgroundColor: AppTheme.primaryColor,
-            foregroundColor: Colors.white,
-          ),
-          // Overall summary
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Grades'),
+        automaticallyImplyLeading: false,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        children: [
+          // ─── Summary Card ───
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppTheme.primaryColor, AppTheme.primaryLight],
+              ),
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+              boxShadow: [
+                BoxShadow(
+                  color: AppTheme.primaryColor.withAlpha(40),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                // Overall Percentage
+                SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      SizedBox(
-                        width: 80,
-                        height: 80,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            CircularProgressIndicator(
-                              value: overallPercentage / 100,
-                              strokeWidth: 8,
-                              backgroundColor: Colors.grey.shade200,
-                              color: _gradeColor(overallPercentage),
-                            ),
-                            Center(
-                              child: Text(
-                                '${overallPercentage.toStringAsFixed(0)}%',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: _gradeColor(overallPercentage),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      CircularProgressIndicator(
+                        value: overallAvg / 100,
+                        strokeWidth: 8,
+                        backgroundColor: Colors.white.withAlpha(30),
+                        valueColor: const AlwaysStoppedAnimation(Colors.white),
+                        strokeCap: StrokeCap.round,
                       ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Overall Performance', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${totalObtained.toStringAsFixed(0)} / ${totalPossible.toStringAsFixed(0)} marks',
-                              style: const TextStyle(color: AppTheme.textSecondary),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _gradeLabel(overallPercentage),
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: _gradeColor(overallPercentage),
-                              ),
-                            ),
-                          ],
+                      Center(
+                        child: Text(
+                          '${overallAvg.toStringAsFixed(0)}%',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
+                const SizedBox(width: 24),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Overall Average',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                      const SizedBox(height: 8),
+                      if (highestGrade != null)
+                        Text(
+                          'Best: ${highestGrade.subjectName} (${highestGrade.percentage.toStringAsFixed(0)}%)',
+                          style: TextStyle(color: Colors.white.withAlpha(200), fontSize: 13),
+                        ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${grades.length} exams recorded',
+                        style: TextStyle(color: Colors.white.withAlpha(180), fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          // Per-exam sections
-          ...exams.expand((exam) {
-            final examRecords = grouped[exam]!;
-            return [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: Text(exam, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+
+          const SizedBox(height: 24),
+
+          // ─── Exam Filter ───
+          SizedBox(
+            height: 36,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: exams.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final exam = exams.elementAt(index);
+                final selected = _selectedExam == exam;
+                return FilterChip(
+                  label: Text(exam),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _selectedExam = exam),
+                  selectedColor: AppTheme.primaryColor.withAlpha(25),
+                  checkmarkColor: AppTheme.primaryColor,
+                  labelStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? AppTheme.primaryColor : AppTheme.textSecondary,
+                  ),
+                  side: BorderSide(
+                    color: selected ? AppTheme.primaryColor : AppTheme.dividerColor,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusRound),
+                  ),
+                  padding: EdgeInsets.zero,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // ─── Grade Cards ───
+          if (filtered.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(
+                child: Text('No grades found', style: TextStyle(color: AppTheme.textSecondary)),
+              ),
+            )
+          else
+            ...filtered.asMap().entries.map((mapEntry) {
+              final i = mapEntry.key;
+              final g = mapEntry.value;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _GradeCard(grade: g, index: i),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+}
+
+class _GradeCard extends StatelessWidget {
+  final GradeRecord grade;
+  final int index;
+
+  const _GradeCard({required this.grade, required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppTheme.subjectColor(
+      SampleData.subjects.indexWhere((s) => s.name == grade.subjectName).clamp(0, 7),
+    );
+    final pct = grade.percentage;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        boxShadow: AppTheme.softShadow,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color.withAlpha(18),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                ),
+                child: Center(
+                  child: Text(
+                    grade.grade,
+                    style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: 14),
+                  ),
                 ),
               ),
-              SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final r = examRecords[index];
-                    final pct = r.percentage;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Row(
-                            children: [
-                              // Subject icon
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: _gradeColor(pct).withAlpha(25),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    r.grade,
-                                    style: TextStyle(fontWeight: FontWeight.bold, color: _gradeColor(pct), fontSize: 16),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(r.subjectName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                    const SizedBox(height: 6),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(4),
-                                      child: LinearProgressIndicator(
-                                        value: pct / 100,
-                                        minHeight: 6,
-                                        backgroundColor: Colors.grey.shade200,
-                                        color: _gradeColor(pct),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Text(
-                                '${r.marksObtained.toStringAsFixed(0)}/${r.totalMarks.toStringAsFixed(0)}',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                  childCount: examRecords.length,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      grade.subjectName,
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      grade.examName,
+                      style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                    ),
+                  ],
                 ),
               ),
-            ];
-          }),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${grade.marksObtained.toInt()}/${grade.totalMarks.toInt()}',
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  Text(
+                    '${pct.toStringAsFixed(0)}%',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: _gradeColor(pct),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: pct / 100,
+              minHeight: 6,
+              backgroundColor: AppTheme.dividerColor,
+              valueColor: AlwaysStoppedAnimation(color),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  static Color _gradeColor(double percentage) {
-    if (percentage >= 90) return AppTheme.successColor;
-    if (percentage >= 75) return AppTheme.primaryColor;
-    if (percentage >= 60) return AppTheme.accentColor;
+  Color _gradeColor(double pct) {
+    if (pct >= 90) return AppTheme.successColor;
+    if (pct >= 75) return AppTheme.primaryColor;
+    if (pct >= 60) return AppTheme.warningColor;
     return AppTheme.errorColor;
-  }
-
-  static String _gradeLabel(double percentage) {
-    if (percentage >= 90) return 'Excellent';
-    if (percentage >= 75) return 'Very Good';
-    if (percentage >= 60) return 'Good';
-    return 'Needs Improvement';
   }
 }

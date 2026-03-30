@@ -5,6 +5,7 @@ import 'student_home_page.dart';
 import 'teacher_home_page.dart';
 import 'timetable_screen.dart';
 import 'grades_screen.dart';
+import 'attendance_screen.dart';
 import 'students_screen.dart';
 import 'profile_screen.dart';
 
@@ -23,6 +24,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late final List<NavigationDestination> _destinations;
 
   bool get _isTeacher => widget.role == UserRole.teacher;
+  bool get _isParent => widget.role == UserRole.parent;
 
   @override
   void initState() {
@@ -50,6 +52,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icon(Icons.calendar_month_outlined),
           selectedIcon: Icon(Icons.calendar_month_rounded),
           label: 'Schedule',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.person_outlined),
+          selectedIcon: Icon(Icons.person_rounded),
+          label: 'Profile',
+        ),
+      ];
+    } else if (_isParent) {
+      // Parent sees child's info in read-only mode
+      _pages = const [
+        StudentHomePage(),
+        GradesScreen(),
+        AttendanceScreen(),
+        ProfileScreen(isTeacher: false),
+      ];
+      _destinations = const [
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home_rounded),
+          label: 'Home',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.assessment_outlined),
+          selectedIcon: Icon(Icons.assessment_rounded),
+          label: 'Grades',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.fact_check_outlined),
+          selectedIcon: Icon(Icons.fact_check_rounded),
+          label: 'Attendance',
         ),
         NavigationDestination(
           icon: Icon(Icons.person_outlined),

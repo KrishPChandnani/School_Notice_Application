@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../data/sample_data.dart';
 import '../models/student.dart';
 import '../utils/app_theme.dart';
@@ -105,11 +106,22 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                       ),
                     ),
                     TextButton.icon(
-                      onPressed: () => setState(() {
-                        for (final s in students) {
-                          _attendance[s.id] = true;
-                        }
-                      }),
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        setState(() {
+                          for (final s in students) {
+                            _attendance[s.id] = true;
+                          }
+                        });
+                        ScaffoldMessenger.of(context).clearSnackBars();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('All ${students.length} students marked present'),
+                            duration: const Duration(seconds: 1),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
                       icon: const Icon(Icons.check_circle_outline, size: 16),
                       label: const Text('All Present', style: TextStyle(fontSize: 12)),
                       style: TextButton.styleFrom(
@@ -119,11 +131,22 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                     ),
                     const SizedBox(width: 4),
                     TextButton.icon(
-                      onPressed: () => setState(() {
-                        for (final s in students) {
-                          _attendance[s.id] = false;
-                        }
-                      }),
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        setState(() {
+                          for (final s in students) {
+                            _attendance[s.id] = false;
+                          }
+                        });
+                        ScaffoldMessenger.of(context).clearSnackBars();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('All ${students.length} students marked absent'),
+                            duration: const Duration(seconds: 1),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
                       icon: const Icon(Icons.cancel_outlined, size: 16),
                       label: const Text('All Absent', style: TextStyle(fontSize: 12)),
                       style: TextButton.styleFrom(
@@ -188,6 +211,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
   }
 
   void _submitAttendance() {
+    HapticFeedback.mediumImpact();
     final present = _attendance.values.where((v) => v).length;
     final absent = _attendance.values.where((v) => !v).length;
 

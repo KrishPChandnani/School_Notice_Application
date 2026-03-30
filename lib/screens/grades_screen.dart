@@ -36,6 +36,7 @@ class _GradesScreenState extends State<GradesScreen> {
         automaticallyImplyLeading: false,
       ),
       body: ListView(
+        key: const PageStorageKey('grades_list'),
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
           // ─── Summary Card ───
@@ -146,6 +147,24 @@ class _GradesScreenState extends State<GradesScreen> {
                   visualDensity: VisualDensity.compact,
                 );
               },
+            ),
+          ),
+
+          // ─── Performance Legend ───
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryColor.withAlpha(8),
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _legendDot('90%+', AppTheme.successColor),
+                _legendDot('75-89%', AppTheme.primaryColor),
+                _legendDot('60-74%', AppTheme.warningColor),
+                _legendDot('<60%', AppTheme.errorColor),
+              ],
             ),
           ),
 
@@ -269,4 +288,19 @@ class _GradeCard extends StatelessWidget {
     if (pct >= 60) return AppTheme.warningColor;
     return AppTheme.errorColor;
   }
+}
+
+Widget _legendDot(String label, Color color) {
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      ),
+      const SizedBox(height: 4),
+      Text(label, style: const TextStyle(fontSize: 10, color: AppTheme.textSecondary)),
+    ],
+  );
 }

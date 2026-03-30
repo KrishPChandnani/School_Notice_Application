@@ -187,6 +187,10 @@ class AnnouncementsScreen extends StatelessWidget {
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Mark as Important', style: TextStyle(fontSize: 14)),
+                subtitle: const Text(
+                  'Important announcements appear with a red badge and are pinned to the top',
+                  style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                ),
                 value: isImportant,
                 onChanged: (v) => setSheetState(() => isImportant = v),
                 activeColor: AppTheme.errorColor,

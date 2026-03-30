@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../models/user_role.dart';
 import '../utils/app_theme.dart';
 import '../data/sample_data.dart';
-import '../models/announcement.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -62,23 +62,42 @@ class NotificationsScreen extends StatelessWidget {
       ));
     }
 
-    // Simulated system notifications
-    list.insert(0, _NotificationItem(
-      icon: Icons.assignment_turned_in_outlined,
-      color: AppTheme.successColor,
-      title: 'Attendance Updated',
-      subtitle: 'Your attendance for March 28 has been recorded.',
-      time: '2h ago',
-      isUnread: true,
-    ));
-    list.insert(1, _NotificationItem(
-      icon: Icons.grade_outlined,
-      color: AppTheme.accentColor,
-      title: 'Mid-Term Results Published',
-      subtitle: 'Check your grades for the Mid-Term examination.',
-      time: '5h ago',
-      isUnread: true,
-    ));
+    // Role-aware system notifications
+    if (AppSession.currentRole == UserRole.teacher) {
+      list.insert(0, _NotificationItem(
+        icon: Icons.fact_check_rounded,
+        color: AppTheme.successColor,
+        title: 'Attendance Submitted',
+        subtitle: 'Attendance for Class 10-A has been saved for today.',
+        time: '1h ago',
+        isUnread: true,
+      ));
+      list.insert(1, _NotificationItem(
+        icon: Icons.people_rounded,
+        color: AppTheme.warningColor,
+        title: '3 Students Below 75%',
+        subtitle: 'Some students in your class have low attendance.',
+        time: '4h ago',
+        isUnread: true,
+      ));
+    } else {
+      list.insert(0, _NotificationItem(
+        icon: Icons.assignment_turned_in_outlined,
+        color: AppTheme.successColor,
+        title: 'Attendance Updated',
+        subtitle: 'Your attendance for March 28 has been recorded.',
+        time: '2h ago',
+        isUnread: true,
+      ));
+      list.insert(1, _NotificationItem(
+        icon: Icons.grade_outlined,
+        color: AppTheme.accentColor,
+        title: 'Mid-Term Results Published',
+        subtitle: 'Check your grades for the Mid-Term examination.',
+        time: '5h ago',
+        isUnread: true,
+      ));
+    }
 
     return list;
   }

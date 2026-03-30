@@ -87,6 +87,13 @@ class _StudentsScreenState extends State<StudentsScreen> {
                         Icon(Icons.search_off_rounded, size: 48, color: AppTheme.textSecondary.withAlpha(100)),
                         const SizedBox(height: 12),
                         const Text('No students found', style: TextStyle(color: AppTheme.textSecondary)),
+                        const SizedBox(height: 6),
+                        Text(
+                          _searchQuery.isEmpty
+                              ? 'Your class appears to be empty'
+                              : 'Try a different name or roll number',
+                          style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                        ),
                       ],
                     ),
                   )

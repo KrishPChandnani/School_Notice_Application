@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
 import '../models/timetable_entry.dart';
@@ -13,6 +14,7 @@ class TimetableScreen extends StatefulWidget {
 
 class _TimetableScreenState extends State<TimetableScreen> with TickerProviderStateMixin {
   late final TabController _tabController;
+  late final Timer _refreshTimer;
   final _days = [1, 2, 3, 4, 5];
 
   @override
@@ -22,10 +24,15 @@ class _TimetableScreenState extends State<TimetableScreen> with TickerProviderSt
     final today = DateTime.now().weekday;
     final initialIndex = (today >= 1 && today <= 5) ? today - 1 : 0;
     _tabController = TabController(length: 5, vsync: this, initialIndex: initialIndex);
+    // Refresh current-class indicator every minute
+    _refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   void dispose() {
+    _refreshTimer.cancel();
     _tabController.dispose();
     super.dispose();
   }

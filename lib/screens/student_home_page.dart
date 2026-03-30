@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../data/sample_data.dart';
+import '../models/announcement.dart';
 import '../models/timetable_entry.dart';
 import '../models/attendance_record.dart';
 import '../utils/app_theme.dart';
@@ -189,63 +190,66 @@ class StudentHomePage extends StatelessWidget {
             ...SampleData.announcements.take(3).map(
               (a) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surfaceColor,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    boxShadow: AppTheme.softShadow,
-                    border: a.isImportant
-                        ? Border.all(color: AppTheme.errorColor.withAlpha(40))
-                        : null,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: (a.isImportant ? AppTheme.errorColor : AppTheme.primaryColor)
-                              .withAlpha(18),
-                          borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                child: GestureDetector(
+                  onTap: () => _showAnnouncementDetail(context, a),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surfaceColor,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      boxShadow: AppTheme.softShadow,
+                      border: a.isImportant
+                          ? Border.all(color: AppTheme.errorColor.withAlpha(40))
+                          : null,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: (a.isImportant ? AppTheme.errorColor : AppTheme.primaryColor)
+                                .withAlpha(18),
+                            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                          ),
+                          child: Icon(
+                            a.isImportant
+                                ? Icons.priority_high_rounded
+                                : Icons.campaign_outlined,
+                            color: a.isImportant ? AppTheme.errorColor : AppTheme.primaryColor,
+                            size: 20,
+                          ),
                         ),
-                        child: Icon(
-                          a.isImportant
-                              ? Icons.priority_high_rounded
-                              : Icons.campaign_outlined,
-                          color: a.isImportant ? AppTheme.errorColor : AppTheme.primaryColor,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                a.title,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${a.author}  •  ${_daysAgo(a.date)}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppTheme.textSecondary,
                           size: 20,
                         ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              a.title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${a.author}  •  ${_daysAgo(a.date)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppTheme.textSecondary,
-                        size: 20,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -284,6 +288,67 @@ class StudentHomePage extends StatelessWidget {
     if (diff == 0) return 'Today';
     if (diff == 1) return 'Yesterday';
     return '$diff days ago';
+  }
+
+  void _showAnnouncementDetail(BuildContext context, Announcement a) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusXl)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(24, 16, 24, MediaQuery.of(ctx).viewInsets.bottom + 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40, height: 4,
+                decoration: BoxDecoration(color: AppTheme.dividerColor, borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+            const SizedBox(height: 24),
+            if (a.isImportant)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: AppTheme.errorColor.withAlpha(18),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusRound),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.priority_high_rounded, size: 14, color: AppTheme.errorColor),
+                    SizedBox(width: 4),
+                    Text('Important', style: TextStyle(color: AppTheme.errorColor, fontWeight: FontWeight.w600, fontSize: 12)),
+                  ],
+                ),
+              ),
+            Text(a.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.person_outline, size: 16, color: AppTheme.textSecondary),
+                const SizedBox(width: 6),
+                Text(a.author, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+                const SizedBox(width: 16),
+                const Icon(Icons.schedule_rounded, size: 16, color: AppTheme.textSecondary),
+                const SizedBox(width: 6),
+                Text('${a.date.day}/${a.date.month}/${a.date.year}', style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const Divider(),
+            const SizedBox(height: 16),
+            Text(a.body, style: const TextStyle(fontSize: 15, height: 1.6, color: AppTheme.textPrimary)),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
   }
 }
 

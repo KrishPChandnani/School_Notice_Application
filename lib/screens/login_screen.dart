@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/user_role.dart';
 import '../utils/app_theme.dart';
 import 'dashboard_screen.dart';
@@ -46,6 +47,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
   void _login() {
     if (!_formKey.currentState!.validate()) return;
+    HapticFeedback.mediumImpact();
     _emailFocus.unfocus();
     _passwordFocus.unfocus();
     setState(() => _isLoading = true);
@@ -168,6 +170,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       TextFormField(
                         controller: _emailController,
                         focusNode: _emailFocus,
+                        enabled: !_isLoading,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
@@ -189,6 +192,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       TextFormField(
                         controller: _passwordController,
                         focusNode: _passwordFocus,
+                        enabled: !_isLoading,
                         obscureText: _obscurePassword,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _login(),
@@ -249,7 +253,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                         children: [
                           const Text("Don't have an account? ", style: TextStyle(color: AppTheme.textSecondary)),
                           GestureDetector(
-                            onTap: () {},
+                            onTap: () => _showContactAdmin(context),
                             child: const Text(
                               'Contact Admin',
                               style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.w600),
@@ -314,6 +318,59 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showContactAdmin(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusLg)),
+        title: const Row(
+          children: [
+            Icon(Icons.admin_panel_settings_rounded, color: AppTheme.primaryColor),
+            SizedBox(width: 10),
+            Text('Contact Admin'),
+          ],
+        ),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('To create a new account, please contact the school administration:'),
+            SizedBox(height: 16),
+            Row(
+              children: [
+                Icon(Icons.email_outlined, size: 18, color: AppTheme.textSecondary),
+                SizedBox(width: 10),
+                Text('admin@school.edu', style: TextStyle(fontWeight: FontWeight.w600)),
+              ],
+            ),
+            SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(Icons.phone_outlined, size: 18, color: AppTheme.textSecondary),
+                SizedBox(width: 10),
+                Text('+91 98765 43210', style: TextStyle(fontWeight: FontWeight.w600)),
+              ],
+            ),
+            SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(Icons.location_on_outlined, size: 18, color: AppTheme.textSecondary),
+                SizedBox(width: 10),
+                Expanded(child: Text('Front Office, Ground Floor', style: TextStyle(fontWeight: FontWeight.w600))),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('OK'),
+          ),
+        ],
       ),
     );
   }

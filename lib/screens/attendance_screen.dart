@@ -35,6 +35,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('My Attendance')),
       body: ListView(
+        key: const PageStorageKey('attendance_list'),
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
           // ─── Overall Stat Card ───
@@ -95,6 +96,15 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           color: pct >= 75 ? AppTheme.successColor : AppTheme.errorColor,
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Minimum 75% required by school policy',
+                        style: TextStyle(
+                          color: AppTheme.textSecondary,
+                          fontSize: 11,
+                          fontStyle: FontStyle.italic,
                         ),
                       ),
                     ],

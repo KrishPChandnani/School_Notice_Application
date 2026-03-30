@@ -4,48 +4,24 @@ A modern, role-based school management app built with **Flutter** and **Material
 
 ---
 
-## 📱 Screenshots
+## 📱 Screens
 
-<table>
-  <tr>
-    <td align="center"><b>Splash Screen</b></td>
-    <td align="center"><b>Login</b></td>
-    <td align="center"><b>Student Home</b></td>
-    <td align="center"><b>Teacher Home</b></td>
-  </tr>
-  <tr>
-    <td><img src="screenshots/splash.png" width="200"/></td>
-    <td><img src="screenshots/login.png" width="200"/></td>
-    <td><img src="screenshots/student_home.png" width="200"/></td>
-    <td><img src="screenshots/teacher_home.png" width="200"/></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Timetable</b></td>
-    <td align="center"><b>Grades</b></td>
-    <td align="center"><b>Attendance</b></td>
-    <td align="center"><b>Mark Attendance</b></td>
-  </tr>
-  <tr>
-    <td><img src="screenshots/timetable.png" width="200"/></td>
-    <td><img src="screenshots/grades.png" width="200"/></td>
-    <td><img src="screenshots/attendance.png" width="200"/></td>
-    <td><img src="screenshots/mark_attendance.png" width="200"/></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Announcements</b></td>
-    <td align="center"><b>Students List</b></td>
-    <td align="center"><b>Notifications</b></td>
-    <td align="center"><b>Profile</b></td>
-  </tr>
-  <tr>
-    <td><img src="screenshots/announcements.png" width="200"/></td>
-    <td><img src="screenshots/students.png" width="200"/></td>
-    <td><img src="screenshots/notifications.png" width="200"/></td>
-    <td><img src="screenshots/profile.png" width="200"/></td>
-  </tr>
-</table>
+| # | Screen | Description |
+|---|--------|-------------|
+| 1 | **Splash Screen** | Animated school logo with elastic scale effect and tagline "Learn • Grow • Excel" |
+| 2 | **Login** | Role selector (Student/Teacher/Parent), email & password with validation, animated slide-up form |
+| 3 | **Student Home** | Welcome card, quick stats (attendance %, upcoming classes, GPA), today's schedule, announcements |
+| 4 | **Teacher Home** | Welcome card with subject & employee ID, quick stats, today's teaching schedule, class management |
+| 5 | **Timetable** | Monday–Friday tabs, color-coded class cards, "NOW" badge on current class, auto-refreshes live |
+| 6 | **Grades** | Overall average circle, exam filter chips, color-coded legend (90%+ green → <60% red), grade cards with progress bars |
+| 7 | **Attendance** | Overall % indicator, subject-wise breakdown bars, filter chips (Present/Absent/Late/Excused), daily records |
+| 8 | **Mark Attendance** | Date picker, class dropdown, per-student toggles, "All Present/Absent" quick actions, confirmation dialog |
+| 9 | **Announcements** | Card list with "Important" red badges, detail bottom sheet, teachers can create new announcements |
+| 10 | **Students List** | Search by name/roll number, student count chip, tap for detail modal with grades + attendance |
+| 11 | **Notifications** | Role-aware feed — teachers see academic alerts, students/parents see results & updates |
+| 12 | **Profile** | Role-specific info display, settings toggles, sign-out with confirmation |
 
-> **Note:** To add screenshots, place PNG images in the `screenshots/` folder with the filenames shown above, then push again.
+> 📸 **To add screenshots:** Run the app, capture each screen, save as PNG in `screenshots/` folder (e.g. `splash.png`, `login.png`, `student_home.png`), and push.
 
 ---
 
